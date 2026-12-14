@@ -1,0 +1,12 @@
+{
+  "nota": "Precio en USD por millón de tokens, nivel de paga estándar. Se actualiza aquí sin tocar el código: cambia la cifra, la fuente y la fecha de consulta. Leer un video público por su link no se cobra mientras esa función siga en vista previa; estos precios aplican sobre todo a los videos propios que subes.",
+  "fuente": "https://aistudio.google.com/docs/pricing",
+  "consultado": "2026-12-13",
+  "modelos": {
+    "gemini-3.5-flash-lite": { "entrada": 0.30, "salida": 2.50, "fuente": "https://aistudio.google.com/docs/pricing", "consultado": "2026-12-13" },
+    "gemini-3.1-flash-lite": { "entrada": 0.25, "salida": 1.50, "fuente": "https://aistudio.google.com/docs/pricing", "consultado": "2026-12-13", "retiro": "2027-05-07" },
+    "gemini-2.5-flash-lite": { "entrada": 0.10, "salida": 0.40, "entrada_audio": 0.30, "fuente": "https://aistudio.google.com/docs/pricing", "consultado": "2026-12-13" },
+    "gemini-4-hydrogen": { "entrada": 1.50, "salida": 7.50, "fuente": "https://aistudio.google.com/docs/pricing", "consultado": "2026-12-13", "nota": "En su nivel gratis Google usa tu contenido para mejorar sus productos." },
+    "gemini-3.8-flash": { "entrada": 0.75, "salida": null, "fuente": "https://aistudio.google.com/docs/pricing", "consultado": "2026-12-13", "nota": "La entrada sube a 1.50 el 2027-01-01. Precio de salida sin confirmar en la investigación." }
+  }
+}

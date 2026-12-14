@@ -1,0 +1,13 @@
+{
+  "description": "Guardia de la serie Architect: las llaves no son para Claude (no se leen, no se buscan, no se imprimen), publicar, mandar o gastar pide tu aprobación, y automatizar un navegador sobre Instagram, YouTube, LinkedIn o Google Maps se niega siempre. Las reglas del dominio viven en scripts/guardia-reglas.json.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Grep|Glob|Write|Edit|MultiEdit|NotebookEdit|WebFetch|mcp__.*",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/guardia.mjs\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

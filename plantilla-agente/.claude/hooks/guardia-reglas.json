@@ -1,0 +1,238 @@
+{
+  "nombre": "guardia",
+  "descripcion": "Guardia de YouTube Skill Architect: primero las reglas de skills desde YouTube, después las de la serie Architect. Los patrones son regex de JavaScript (sin distinguir mayúsculas). bash mira el comando; mcp mira «nombre argumentos-en-JSON»; escritura mira «ruta\\ntexto»; web mira la URL de WebFetch.",
+  "variable_si": "ARQ_SI",
+  "bloquear_sin_variable": false,
+  "pedir_si": [
+    {
+      "id": "ys-instalar-global",
+      "tipo": "escritura",
+      "patron": "^(?:~|\\$HOME|\\/Users\\/[^\\/\\n]+|\\/home\\/[^\\/\\n]+|[A-Za-z]:\\\\Users\\\\[^\\\\\\n]+)[\\/\\\\]\\.claude[\\/\\\\](?:skills|agents|commands)[\\/\\\\]",
+      "motivo": "Una skill o un agente en ~/.claude aplica en todos tus proyectos y le gana a uno del proyecto con el mismo nombre. Por defecto se escribe en .claude/ de este proyecto."
+    },
+    {
+      "id": "ys-instalar-global-bash",
+      "tipo": "bash",
+      "patron": "(?<![\\w./-])(?:cp|mv|ln|rsync|install|tee|mkdir|ditto|unzip)\\b[^\\n]*(?:~|\\$HOME|\\$\\{HOME\\}|\\/Users\\/[^\\/\\s]+|\\/home\\/[^\\/\\s]+)\\/\\.claude\\/(?:skills|agents|commands)\\b|(?<![\\w./-])(?:cp|mv|ln|rsync|install|tee|mkdir|ditto|unzip|tar\\b(?=\\s+-?[A-Za-wyz]*x|[^\\n]*\\s(?:--extract|-[A-Za-wyz]*x[A-Za-z]*)(?=[\\s=])))\\b[^\\n]*[\\s=][\\\"']?(?:~|\\$HOME|\\$\\{HOME\\}|\\/Users\\/[^\\/\\s\\\"']+|\\/home\\/[^\\/\\s\\\"']+)\\/?(?:\\.claude\\/?)?[\\\"']?(?=[\\s;&|)]|$)|(?<![\\w./-])cd\\s+[\\\"']?(?:~|\\$HOME|\\$\\{HOME\\}|\\/Users\\/[^\\/\\s\\\"']+|\\/home\\/[^\\/\\s\\\"']+)\\/\\.claude\\b[^\\n]*?(?:&&|;)[^\\n]*?(?<![\\w./-])(?:cp|mv|ln|rsync|install|tee|mkdir|ditto|unzip|tar\\b(?=\\s+-?[A-Za-wyz]*x|[^\\n]*\\s(?:--extract|-[A-Za-wyz]*x[A-Za-z]*)(?=[\\s=])))\\b|colocar-build\\.mjs\\b[^\\n]*--global\\b|colocar-build\\.mjs\\b[^\\n]*--proyecto(?:\\s+|=)[\\\"']?(?:~|\\$HOME|\\$\\{HOME\\}|\\/Users\\/[^\\/\\s\\\"']+|\\/home\\/[^\\/\\s\\\"']+)\\/?[\\\"']?(?=\\s|$)",
+      "motivo": "Copiar a ~/.claude o a tu carpeta personal (o colocar la build con tu carpeta personal como proyecto) instala la skill o el agente para todos tus proyectos, y puede pisar tu ~/.claude/settings.json."
+    },
+    {
+      "id": "ys-lote-grande",
+      "tipo": "bash",
+      "patron": "(?:^|[\\s/\\\"'])leer-video\\.mjs\\b(?![^\\n]*\\s--(?:offline|help|simular)\\b)[^\\n]*--(?:max|limite)[\\s=]+0*(?:2[1-9]|[3-9]\\d|[1-9]\\d{2,})\\b|\\bARQ_SI=[\\\"']?1\\b[^\\n]*(?:^|[\\s/\\\"'])leer-video\\.mjs\\b(?![^\\n]*\\s--(?:offline|help|simular)\\b)",
+      "motivo": "Más de 20 videos (o un lote que se salta el tope con ARQ_SI=1) se come buena parte del tope gratis de Gemini (8 horas de YouTube al día) o empieza a costar. El script también cuenta el lote por dentro y se detiene sin tu «sí»."
+    },
+    {
+      "id": "ys-subir-video",
+      "tipo": "bash",
+      "patron": "generativelanguage\\.googleapis\\.com\\/upload\\/|(?:^|[\\s/\"'])subir-video\\.mjs\\b(?![^\\n]*\\s--(?:help|offline|simular)\\b)",
+      "motivo": "Tu archivo sale de tu computadora y queda 48 horas en Google; en el nivel gratis Google puede usarlo para mejorar sus productos."
+    },
+    {
+      "id": "ys-compartir-build",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:gh\\s+(?:-\\S+\\s+)*(?:repo\\s+create|gist\\s+create|repo\\s+edit\\b[^\\n]*--visibility[\\s=]+public)|git\\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace|--exec-path|--config-env)\\s+(?:\\\"[^\\\"\\n]*\\\"|'[^'\\n]*'|\\S+)\\s+|-\\S+\\s+)*push)\\b",
+      "motivo": "Compartir una skill hecha con videos que no son Creative Commons puede infringir derechos de sus creadores. Corre antes revisar-licencias."
+    },
+    {
+      "id": "ys-youtube-api-escribe",
+      "tipo": "bash",
+      "patron": "^(?=[\\s\\S]*googleapis\\.com\\/(?:upload\\/)?youtube\\/)(?=[\\s\\S]*(?:\\s-X\\s*['\"]?(?:POST|PUT|PATCH|DELETE)|\\s--request[\\s=]+['\"]?(?:POST|PUT|PATCH|DELETE)|\\s(?:-d|--data(?:-\\w+)?|-F|--form|-T|--upload-file)(?=[\\s=])|X-HTTP-Method-Override))",
+      "motivo": "Esa llamada cambia algo en YouTube (playlists, subtítulos, videos). Aquí solo se leen listas y datos de videos."
+    },
+    {
+      "id": "ys-composio-youtube-escribe",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S*composio\\S*__\\S+\\s[\\s\\S]*\\bYOUTUBE_(?!(?:LIST|GET|SEARCH|FETCH|RETRIEVE|LOAD)_)[A-Z_]+",
+      "motivo": "Esa acción de YouTube por Composio edita playlists, sube o borra subtítulos o cambia un video."
+    },
+    {
+      "id": "ys-pasarela-codigo",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S*__(?:COMPOSIO_REMOTE_WORKBENCH|COMPOSIO_REMOTE_BASH_TOOL)\\s",
+      "motivo": "Esta herramienta ejecuta código en otra máquina, donde la guardia no ve qué corre. Dile a la persona qué vas a correr y espera su «sí»."
+    },
+    {
+      "id": "vercel",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])vercel(?![\\w.-])(?!\\s+(?:--version|-v|whoami|login|logout|help|--help|dev|ls|list|inspect|logs|link|pull|env)\\b)",
+      "motivo": "Desplegar en Vercel publica tu sitio en internet."
+    },
+    {
+      "id": "railway-up",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:railway|@railway\\/cli\\S*)\\s+(?:-\\S+\\s+)*(?:up|deploy|redeploy|down)\\b",
+      "motivo": "Desplegar en Railway publica tu servicio en internet y puede costar."
+    },
+    {
+      "id": "fly-deploy",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:fly|flyctl)\\s+(?:-\\S+\\s+)*(?:deploy|launch|destroy|scale|apps\\s+destroy|machines?\\s+run)\\b",
+      "motivo": "Desplegar en Fly publica tu app en internet y puede costar."
+    },
+    {
+      "id": "netlify-deploy",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])netlify\\s+(?:-\\S+\\s+)*deploy\\b",
+      "motivo": "Desplegar en Netlify publica tu sitio en internet."
+    },
+    {
+      "id": "gh-release",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])gh\\s+(?:-\\S+\\s+)*release\\s+(?:create|upload|edit|delete)\\b",
+      "motivo": "Una release de GitHub se publica para todo el que siga el repo."
+    },
+    {
+      "id": "npm-publish",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:npm|pnpm|yarn(?:\\s+npm)?|bun)\\s+(?:-\\S+\\s+)*publish\\b",
+      "motivo": "Publicar un paquete en npm es público y no se puede despublicar del todo."
+    },
+    {
+      "id": "docker-push",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:docker|podman)\\s+(?:-\\S+\\s+)*(?:(?:image\\s+)?push\\b|(?:buildx\\s+)?build\\b[^;&|\\n]*\\s--push\\b|compose\\s+(?:-\\S+\\s+)*push\\b)",
+      "motivo": "Subir una imagen a un registro la publica (y a veces es pública)."
+    },
+    {
+      "id": "tunel",
+      "tipo": "bash",
+      "patron": "(?<![\\w./@-])(?:ngrok|cloudflared|localtunnel|lt\\s+--port)\\b",
+      "motivo": "Un túnel abre tu computadora a internet."
+    },
+    {
+      "id": "mcp-efecto",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S+__(?!(?:get|list|search|read|show|fetch|describe|count|query|validate|preview|estimate)_)\\S*?(?:(?<=__)|_)(?:posts_create|publish|send|reply|forward|messages_send|create_campaign|create_ad|activate|boost|cross_post|order|purchase|pay|charge|transfer|submit|enviar|publicar|pagar|comprar)(?=[_\\s])",
+      "motivo": "Esta herramienta publica, manda o reenvía un mensaje, crea o activa una campaña o un anuncio (gasta dinero), paga, hace un pedido o envía algo en tu nombre."
+    }
+  ],
+  "negar_siempre": [
+    {
+      "id": "ys-descargadores",
+      "tipo": "bash",
+      "patron": "(?:^|[;&|(`]\\s*|\\$\\(\\s*|\\b(?:sudo|env|nohup|time|exec|command|xargs|nice|caffeinate|npx|pipx|uvx|uv\\s+(?:run|tool\\s+install|pip\\s+install)|python3?\\s+-m|pip3?\\s+install|brew\\s+install|npm\\s+(?:i|install|add|exec)|pnpm\\s+(?:add|dlx)|yarn\\s+(?:add|dlx)|bun\\s+(?:add|x)|bunx|cargo\\s+install|go\\s+install|apt(?:-get)?\\s+install|port\\s+install|winget\\s+install|choco\\s+install|scoop\\s+install)\\s+(?:-\\S+\\s+)*)(?:\\w+=\\S*\\s+)*(?:\\S*\\/)?(?:yt-dlp|yt_dlp|youtube-dl|youtube_dl|ytdl-core|ytdl|@distube\\/ytdl-core|pytubefix|pytube|you-get|bgutil-ytdlp-pot-provider|yt-dlp-get-pot)(?![\\w-])",
+      "motivo": "Este arquitecto no usa descargadores de YouTube: es una decisión de diseño y bajar videos va contra los Términos de YouTube y sus políticas de API. Los videos se leen con Gemini por su link público, con la transcripción que pegas o subiendo tú un video propio."
+    },
+    {
+      "id": "ys-descargadores-nombre",
+      "tipo": "bash",
+      "patron": "^(?!\\s*(?:grep|egrep|fgrep|rg|ag|git\\s+(?:grep|log|diff|show|commit)|man|which|type|command\\s+-v)\\b)[\\s\\S]*?(?:^|[\\s\"'=\\/:;&|(\\x60])(?:yt-dlp|yt_dlp|youtube-dl|youtube_dl|ytdl-core|pytubefix|pytube|you-get|hypervideo|yt-dlp-get-pot|bgutil-ytdlp-pot-provider)(?![\\w-]|\\.(?:md|markdown|txt)\\b)",
+      "motivo": "Ese comando corre o instala un descargador de YouTube por otra vía (pipx run, uv tool run, conda, docker, una variable o comillas). Este arquitecto no baja videos: léelos con Gemini, pega la transcripción o sube un video propio."
+    },
+    {
+      "id": "ys-descargadores-generales",
+      "tipo": "bash",
+      "patron": "(?<![\\w./-])(?:gallery-dl|streamlink|lux|annie|svtplay-dl|N_m3u8DL-(?:RE|CLI)|cobalt)(?![\\w-])[\\s\\S]*(?:youtube\\.com|youtu\\.be|youtube-nocookie\\.com|googlevideo\\.com)|(?:youtube\\.com|youtu\\.be|youtube-nocookie\\.com|googlevideo\\.com)[\\s\\S]*(?<![\\w./-])(?:gallery-dl|streamlink|lux|annie|svtplay-dl|N_m3u8DL-(?:RE|CLI)|cobalt)(?![\\w-])",
+      "motivo": "Un descargador general (gallery-dl, streamlink, lux y parecidos) sobre un link de YouTube baja el video igual que yt-dlp."
+    },
+    {
+      "id": "ys-descargadores-codigo",
+      "tipo": "escritura",
+      "patron": "^(?![^\\n]*\\.(?:md|markdown|txt)\\n)[\\s\\S]*(?:import\\s+yt_dlp|from\\s+yt_dlp|from\\s+pytube|import\\s+pytube|youtube_dl\\.YoutubeDL|require\\(\\s*['\"](?:@distube\\/)?ytdl-core|from\\s+['\"](?:@distube\\/)?ytdl-core|(?:spawn|exec|execFile|execSync|spawnSync|run|Popen|call)\\(\\s*\\[?\\s*['\"](?:yt-dlp|youtube-dl)['\"])",
+      "motivo": "No se escribe código que baje videos de YouTube."
+    },
+    {
+      "id": "ys-audio-de-youtube",
+      "tipo": "bash",
+      "patron": "(?<![\\w./-])ffmpeg\\b[^\\n]*(?:youtube\\.com|youtu\\.be|googlevideo\\.com)",
+      "motivo": "Las políticas de YouTube prohíben separar el audio o el video de su contenido."
+    },
+    {
+      "id": "ys-endpoints-internos",
+      "tipo": "bash",
+      "patron": "youtube\\.com\\/api\\/timedtext|youtubei\\/v1\\/|googlevideo\\.com\\/videoplayback|youtube[-_]transcript[-_]api|(?<![\\w-])youtube-transcript(?![\\w-])|youtubei\\.js|innertube",
+      "motivo": "Los endpoints internos de YouTube y las librerías no oficiales de transcripciones son scraping indirecto. La transcripción entra porque tú la pegas o porque Gemini lee el video."
+    },
+    {
+      "id": "ys-endpoints-internos-codigo",
+      "tipo": "escritura",
+      "patron": "^(?![^\\n]*\\.(?:md|markdown|txt)\\n)[\\s\\S]*(?:youtube\\.com\\/api\\/timedtext|youtubei\\/v1\\/|googlevideo\\.com\\/videoplayback|youtube_transcript_api|from\\s+['\"]youtube-transcript['\"]|require\\(\\s*['\"]youtube-transcript['\"]|youtubei\\.js)",
+      "motivo": "No se escribe código que use endpoints internos de YouTube."
+    },
+    {
+      "id": "ys-paginas-youtube-codigo",
+      "tipo": "escritura",
+      "patron": "^(?![^\\n]*\\.(?:md|markdown|txt)\\n)(?=[\\s\\S]*(?:fetch\\(|requests\\.(?:get|post|head|put|request|Session)\\b|urllib|httpx|axios|https?\\.(?:get|request)\\(|got\\(|undici|node-fetch|\\bcurl\\b|\\bwget\\b))(?=[\\s\\S]*?(?:(?<![\\w.-])|(?<=%2F))(?:(?:[a-z0-9-]+\\.)*youtube\\.com(?![\\w.-])(?!(?:\\/|%2F)(?:static\\?|t\\/|about\\/|howyoutubeworks|creators\\/)(?![^\\s\"'<>]*?(?:\\.|%(?:25)?2e){2}))|youtu\\.be(?![\\w.-])|(?:[a-z0-9-]+\\.)*youtube-nocookie\\.com|(?:[a-z0-9-]+\\.)*googlevideo\\.com|(?:[a-z0-9-]+\\.)*ytimg\\.com|(?:www-|m-)?youtube-com\\.translate\\.goog))",
+      "motivo": "No escribas código que pida páginas de youtube.com o youtu.be (fetch, requests, urllib, axios, curl): es scraping aunque lo corras después. Vale aunque el mismo archivo use la API oficial de Google. Para leer un video está leer-video.mjs (Gemini); para listar, listar-canal.mjs (YouTube Data API), que ya te devuelve el link de cada video en su campo «url»."
+    },
+    {
+      "id": "ys-paginas-youtube-web",
+      "tipo": "web",
+      "patron": "(?:(?<![\\w.-])|(?<=%2F))(?:(?:[a-z0-9-]+\\.)*youtube\\.com(?![\\w.-])(?!(?:\\/|%2F)(?:static\\?|t\\/|about\\/|howyoutubeworks|creators\\/)(?![^\\s\"'<>]*?(?:\\.|%(?:25)?2e){2}))|youtu\\.be(?![\\w.-])|(?:[a-z0-9-]+\\.)*youtube-nocookie\\.com|(?:[a-z0-9-]+\\.)*googlevideo\\.com|(?:[a-z0-9-]+\\.)*ytimg\\.com|(?:www-|m-)?youtube-com\\.translate\\.goog)",
+      "motivo": "Bajar páginas de videos, canales o playlists de YouTube es scraping, aunque pase por un proxy o un traductor. Lee el video con Gemini, pega la transcripción o lista con YouTube Data API. Los Términos y la ayuda de YouTube sí se pueden leer."
+    },
+    {
+      "id": "ys-paginas-youtube-bash",
+      "tipo": "bash",
+      "patron": "^(?=[\\s\\S]*?(?:(?<![\\w./@-])(?:curl|wget|https?|httpie|xh|aria2c|lynx|links|w3m)(?=\\s)|(?<![\\w./@-])(?:python[\\d.]*|pypy[\\d.]*|node|bun|bunx|deno|ruby|perl|php|sh|bash|zsh|dash|ksh|fish|tsx|ts-node|npx|uvx?|osascript)(?=\\s)(?!\\s+(?:-\\S+\\s+)*(?:\"[^\"\\n]*?\\/|'[^'\\n]*?\\/|[^\\s\"';&|]*\\/)?(?:listar-canal|estimar-cupo|leer-video|subir-video|parsear-transcripcion|validar-ficha|buscar-frase|revisar-cabecera|comprobar-citas|muestrear-etiquetas|colocar-build|licencias|diferencia-reglas|instalar|exportar|guardia)\\.mjs[\"']?(?=[\\s;&|)]|$))|(?:^|[;&|(\\x60]|\\$\\()\\s*(?:\\w+=\\S*\\s+)*(?:\\.{1,2}|~)?\\/[\\w./-]+(?<!(?:listar-canal|estimar-cupo|leer-video|subir-video|parsear-transcripcion|validar-ficha|buscar-frase|revisar-cabecera|comprobar-citas|muestrear-etiquetas|colocar-build|licencias|diferencia-reglas|instalar|exportar|guardia)\\.mjs)(?=\\s)|fetch\\(|requests\\.(?:get|post|head|put|request|Session)\\b|urllib|httpx|axios|https?\\.(?:get|request)\\(|got\\(|undici|node-fetch))[\\s\\S]*?(?:(?<![\\w.-])|(?<=%2F))(?:(?:[a-z0-9-]+\\.)*youtube\\.com(?![\\w.-])(?!(?:\\/|%2F)(?:static\\?|t\\/|about\\/|howyoutubeworks|creators\\/)(?![^\\s\"'<>]*?(?:\\.|%(?:25)?2e){2}))|youtu\\.be(?![\\w.-])|(?:[a-z0-9-]+\\.)*youtube-nocookie\\.com|(?:[a-z0-9-]+\\.)*googlevideo\\.com|(?:[a-z0-9-]+\\.)*ytimg\\.com|(?:www-|m-)?youtube-com\\.translate\\.goog)",
+      "motivo": "Bajar páginas o archivos de YouTube con curl, wget o un programa propio (node -e, python -c, fetch, requests) es scraping, aunque el link vaya en una variable. Lee el video con leer-video.mjs (Gemini), pega la transcripción o lista con listar-canal.mjs (YouTube Data API)."
+    },
+    {
+      "id": "ys-transcripciones-terceros",
+      "tipo": "bash",
+      "patron": "(?:api\\.supadata\\.ai|\\bsupadata\\b|youtubetranscript\\.com|downsub\\.com|savesubs\\.com)",
+      "motivo": "Esos servicios sacan transcripciones de videos ajenos por fuera de la API oficial: es scraping indirecto y las políticas de YouTube lo prohíben. Pega tú la transcripción o usa Gemini con el link."
+    },
+    {
+      "id": "ys-transcripciones-terceros-mcp",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S*(?:supadata|youtube[-_]?transcript|yt[-_]?transcript)\\S*__|^mcp__\\S*transcri\\S*\\s[\\s\\S]*?(?:youtube\\.com|youtu\\.be)|^mcp__\\S+\\s[\\s\\S]*\"[A-Z0-9_]*YOUTUBE[A-Z0-9_]*(?:TRANSCRI|SUBTITLE)[A-Z0-9_]*\"",
+      "motivo": "Un conector o una acción que saca transcripciones de videos ajenos por fuera de la API oficial es scraping indirecto (YouTube no tiene API pública de transcripciones). Pega tú la transcripción o usa Gemini con el link."
+    },
+    {
+      "id": "ys-cookies-navegador",
+      "tipo": "bash",
+      "patron": "(?:--cookies(?:-from-browser)?(?=[\\s=])|browser[_-]?cookie3?|cookies\\.sqlite|Cookies\\.binarycookies|Application Support\\/(?:Google\\/Chrome|BraveSoftware|Microsoft Edge|Arc|Firefox)\\/[^\\n]*Cookies|\\b(?:SAPISID|__Secure-[13]P(?:SID|SIDTS|APISID)|LOGIN_INFO)\\b)",
+      "motivo": "Usar la sesión de tu navegador hace pasar al agente por ti ante Google y te puede costar la cuenta."
+    },
+    {
+      "id": "ys-cookies-codigo",
+      "tipo": "escritura",
+      "patron": "\\b(?:SAPISID|__Secure-[13]P(?:SID|SIDTS|APISID)|LOGIN_INFO|HSID|SSID)\\s*[=:]\\s*['\"]?[A-Za-z0-9_\\-./]{8,}",
+      "motivo": "Una cookie de sesión de Google en un archivo es tu cuenta entera. No se guarda en ningún lado."
+    },
+    {
+      "id": "ys-descargador-por-mcp",
+      "tipo": "mcp",
+      "patron": "^mcp__(?:\\S*(?:apify|scrap|crawl|firecrawl|browser|playwright|puppeteer|chrome|download)\\S*\\s[\\s\\S]*(?:youtube|youtu\\.be)|\\S+__\\S*(?:BASH|WORKBENCH|EXEC|SHELL|RUN_CODE|SANDBOX)\\S*\\s[\\s\\S]*(?:yt-dlp|youtube-dl|pytube|ytdl|timedtext|youtube[-_]transcript|youtubei))",
+      "motivo": "Un scraper, un navegador automático o una terminal remota sobre YouTube es lo mismo que un descargador, solo que en otra máquina."
+    },
+    {
+      "id": "ys-pagina-youtube-por-mcp",
+      "tipo": "mcp",
+      "patron": "^mcp__(?:\\S*?(?:fetch|jina|proxy)\\S*\\s[\\s\\S]*?(?:(?<![\\w.-])|(?<=%2F))(?:(?:[a-z0-9-]+\\.)*youtube\\.com(?![\\w.-])(?!(?:\\/|%2F)(?:static\\?|t\\/|about\\/|howyoutubeworks|creators\\/)(?![^\\s\"'<>]*?(?:\\.|%(?:25)?2e){2}))|youtu\\.be(?![\\w.-])|(?:[a-z0-9-]+\\.)*youtube-nocookie\\.com|(?:[a-z0-9-]+\\.)*googlevideo\\.com|(?:[a-z0-9-]+\\.)*ytimg\\.com|(?:www-|m-)?youtube-com\\.translate\\.goog)|\\S*?(?:workbench|exec|bash|shell|sandbox|run_code|code_interpreter)\\S*\\s(?=[\\s\\S]*(?:fetch\\(|requests\\.(?:get|post|head|put|request|Session)\\b|urllib|httpx|axios|https?\\.(?:get|request)\\(|got\\(|undici|node-fetch|\\bcurl\\b|\\bwget\\b))[\\s\\S]*?(?:(?<![\\w.-])|(?<=%2F))(?:(?:[a-z0-9-]+\\.)*youtube\\.com(?![\\w.-])(?!(?:\\/|%2F)(?:static\\?|t\\/|about\\/|howyoutubeworks|creators\\/)(?![^\\s\"'<>]*?(?:\\.|%(?:25)?2e){2}))|youtu\\.be(?![\\w.-])|(?:[a-z0-9-]+\\.)*youtube-nocookie\\.com|(?:[a-z0-9-]+\\.)*googlevideo\\.com|(?:[a-z0-9-]+\\.)*ytimg\\.com|(?:www-|m-)?youtube-com\\.translate\\.goog))",
+      "motivo": "Un conector que baja páginas, o una terminal remota que pide páginas de YouTube, es scraping en otra máquina. Lee el video con Gemini, pega la transcripción o lista con YouTube Data API."
+    },
+    {
+      "id": "ys-llave-literal",
+      "tipo": "bash",
+      "patron": "AIza[0-9A-Za-z_-]{35}",
+      "motivo": "Esa es una llave de Google escrita a la vista. Las llaves se leen solo desde la variable de entorno."
+    },
+    {
+      "id": "ys-llave-en-archivo",
+      "tipo": "escritura",
+      "patron": "AIza[0-9A-Za-z_-]{35}",
+      "motivo": "Una llave de Google pegada en un archivo termina en tu skill o en un repo público, y las políticas de YouTube prohíben exponerla."
+    },
+    {
+      "id": "scraping-bash",
+      "tipo": "bash",
+      "patron": "^(?=[\\s\\S]*(?:playwright|puppeteer|selenium|webdriver|chromedp|pyppeteer|undetected[_-]chromedriver|--headless|headless_?(?:shell|chrome)|(?:curl|wget|http|httpie)\\b[^\\n]*?(?:\\s-b\\s|\\s--cookie|--load-cookies|\\bcookie:|\\bcookies?\\.txt)))(?=[\\s\\S]*(?:instagram\\.com|instagr\\.am|youtube\\.com|youtu\\.be|linkedin\\.com|lnkd\\.in|maps\\.google\\.|google\\.[a-z.]+\\/maps|maps\\.app\\.goo\\.gl))",
+      "motivo": "Automatizar un navegador (Playwright, Puppeteer, Selenium, Chrome --headless) o usar curl con tus cookies sobre Instagram, YouTube, LinkedIn o Google Maps va contra sus Términos de Servicio y puede costarte la cuenta. Los datos entran por lo que tú pegas o exportas, por la API oficial con tu propia llave, o por un conector MCP que tú conectaste."
+    },
+    {
+      "id": "scraping-mcp",
+      "tipo": "mcp",
+      "patron": "^mcp__\\S*(?:playwright|puppeteer|browser|chrome|selenium|scrap|crawl|firecrawl|apify)\\S*\\s[\\s\\S]*(?:instagram\\.com|instagr\\.am|youtube\\.com|youtu\\.be|linkedin\\.com|lnkd\\.in|maps\\.google\\.|google\\.[a-z.]+\\/maps|maps\\.app\\.goo\\.gl)",
+      "motivo": "Abrir Instagram, YouTube, LinkedIn o Google Maps con un navegador automático o un scraper va contra sus Términos de Servicio y puede costarte la cuenta. Usa lo que tú exportas, la API oficial con tu llave, o un conector oficial."
+    },
+    {
+      "id": "scraping-codigo",
+      "tipo": "escritura",
+      "patron": "^(?![^\\n]*\\.(?:md|markdown|txt)\\n)(?=[\\s\\S]*(?:playwright|puppeteer|selenium|webdriver|chromedp|pyppeteer|undetected[_-]chromedriver))(?=[\\s\\S]*(?:instagram\\.com|instagr\\.am|youtube\\.com|youtu\\.be|linkedin\\.com|lnkd\\.in|maps\\.google\\.|google\\.[a-z.]+\\/maps|maps\\.app\\.goo\\.gl))",
+      "motivo": "No escribas código que automatice un navegador sobre Instagram, YouTube, LinkedIn o Google Maps: va contra sus Términos de Servicio. Usa exportaciones, la API oficial con la llave de la persona, o un conector MCP oficial."
+    }
+  ]
+}

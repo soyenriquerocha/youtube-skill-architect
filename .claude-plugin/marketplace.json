@@ -1,0 +1,16 @@
+{
+  "name": "youtube-skill-architect",
+  "description": "YouTube Skill Architect: el plugin de Claude Code que te entrevista y convierte videos de YouTube en skills y agentes que citan el video y el minuto de cada regla. Serie Architect de tododeia. / Claude Code plugin that interviews you and turns YouTube videos into skills and agents that cite the video and minute behind every rule.",
+  "owner": {
+    "name": "Enrique Rocha",
+    "url": "https://www.tododeia.com"
+  },
+  "plugins": [
+    {
+      "name": "youtube-skill-architect",
+      "source": "./",
+      "description": "ES: Convierte los videos de YouTube de los que aprendiste en una skill o un agente para tu proyecto, con el video y el minuto de cada regla comprobados por un script. Sin descargar nada y con tu «sí» antes de instalar global o compartir. EN: Turns the YouTube videos you learned from into a skill or agent for your project, with the video and minute of every rule checked by a script. Nothing is downloaded, and nothing installs globally or gets shared without your yes.",
+      "category": "productivity"
+    }
+  ]
+}

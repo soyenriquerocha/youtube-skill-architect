@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "youtube-skill-architect",
+  "displayName": "YouTube Skill Architect",
+  "version": "1.0.0",
+  "description": "Te entrevista y convierte videos de YouTube en skills y agentes de Claude Code para tu proyecto: cada regla cita el video y el minuto, y un script comprueba cada cita. Gemini o tu transcripción leen los videos; nada se descarga y nada se instala para todos tus proyectos ni se comparte sin tu «sí».",
+  "author": {
+    "name": "Enrique Rocha",
+    "url": "https://www.tododeia.com"
+  },
+  "homepage": "https://github.com/soyenriquerocha/youtube-skill-architect",
+  "repository": "https://github.com/soyenriquerocha/youtube-skill-architect",
+  "license": "MIT",
+  "keywords": [
+    "tododeia",
+    "claude-code",
+    "agentes",
+    "skills",
+    "youtube",
+    "gemini",
+    "citas"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "generativelanguage.googleapis.com",
+      "www.googleapis.com"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+# Llaves: nunca a git
+.env
+.env.*
+!.env.example
+# Copias que deja el instalador antes de pisar un archivo
+.respaldo/
+# Lo que se lee de los videos se queda en tu computadora: las transcripciones y las lecturas de Gemini son de sus
+# creadores y no se publican. La build (con citas cortas y links) sí puede ir a git.
+trabajo/**/lecturas/
+trabajo/**/bloques/
+trabajo/**/fichas/
+# Sistema
+.DS_Store
+Thumbs.db
+node_modules/
